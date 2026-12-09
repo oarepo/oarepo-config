@@ -511,6 +511,10 @@ def configure_generic_parameters(  # noqa PLR0915
     # AUDIT LOGS
     AUDIT_LOGS_ENABLED = True
 
+    # default jobs level if not configured by .configure_jobs
+    JOBS_LOGGING_LEVEL = "INFO"
+
+
     import os
     import platform
 
