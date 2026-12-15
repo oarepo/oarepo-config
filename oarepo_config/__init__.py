@@ -49,7 +49,7 @@ from importlib.metadata import PackageNotFoundError, version
 from .ark import configure_ark
 from .datastreams import configure_datastreams
 from .detail_sidebar import configure_detail_sidebar
-from .einfra import configure_einfra_oidc, configure_cesid_oidc
+from .einfra import configure_cesid_oidc, configure_einfra_oidc
 from .files import configure_files
 from .jobs import configure_jobs
 
