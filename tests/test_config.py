@@ -9,6 +9,7 @@ import sys
 
 from oarepo_config import generic_parameters, ui
 from oarepo_config.base import DictWithGetAttr
+from oarepo_config.collections import configure_collections
 from oarepo_config.communities import configure_communities
 from oarepo_config.cron import configure_cron
 from oarepo_config.datastreams import configure_datastreams
@@ -18,6 +19,34 @@ from oarepo_config.llm import configure_llm
 from oarepo_config.models import add_model
 from oarepo_config.oai import configure_oai
 from oarepo_config.vocabulary import configure_vocabulary
+
+
+def test_collections():
+    """Defaults enable community and global collections, one level of child collections deep."""
+    configure_collections()
+
+    assert COMMUNITIES_COLLECTIONS_ENABLED is True  # noqa: F821
+    assert COLLECTIONS_MAX_DEPTH == 1  # noqa: F821
+    assert COLLECTIONS_MAX_TREES == 10  # noqa: F821
+    assert COLLECTIONS_MAX_COLLECTIONS_PER_TREE == 100  # noqa: F821
+    assert COLLECTIONS_COMMUNITY_SLUG == "global"  # noqa: F821
+    assert COLLECTIONS_GLOBAL_ENABLED is True  # noqa: F821
+
+
+def test_collections_global_disabled_drops_slug():
+    """With global collections off, no community is treated as the global one."""
+    configure_collections(global_enabled=False)
+
+    assert COLLECTIONS_GLOBAL_ENABLED is False  # noqa: F821
+    assert COLLECTIONS_COMMUNITY_SLUG is None  # noqa: F821
+
+
+def test_collections_global_requires_slug():
+    """Global collections without a community slug are rejected."""
+    import pytest
+
+    with pytest.raises(ValueError, match="slug"):
+        configure_collections(community_slug=None)
 
 
 def test_communities():
