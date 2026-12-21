@@ -39,11 +39,16 @@ try:
             PrimaryCommunityRole("curator"),
             SystemProcess(),
         )
-        can_members_search_public = (
-            PrimaryCommunityRole("owner"),
-            PrimaryCommunityRole("curator"),
-            SystemProcess(),
-        )
+
+        #
+        # Let everyone search public members as in InvenioRDM
+        #
+        # can_members_search_public = (              noqa ERA001
+        #     PrimaryCommunityRole("owner"),         noqa ERA001
+        #     PrimaryCommunityRole("curator"),       noqa ERA001
+        #     SystemProcess(),                       noqa ERA001
+        # )                                          noqa ERA001
+
         # Match invenio core: members may also update and delete (leave) their own
         # membership, e.g. change its visibility or leave the community.
         can_members_update = (
