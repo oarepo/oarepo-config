@@ -13,6 +13,7 @@ from invenio_rdm_records.services.generators import RecordCommunitiesAction
 from invenio_records_permissions.generators import AuthenticatedUser
 from oarepo_communities.services.permissions.generators import CommunityRole, InAnyCommunity
 from oarepo_requests.types import (
+    DeletePublishedRecordRequestType,
     PublishChangedMetadataRequestType,
     PublishNewVersionRequestType,
 )
@@ -83,6 +84,7 @@ def test_requests():
         PublishChangedMetadataRequestType.type_id,
         PublishNewVersionRequestType.type_id,
         UserAccessRequest.type_id,
+        DeletePublishedRecordRequestType.type_id,
     ):
         request = getattr(request_policy, request_type)
         assert request.requesters
@@ -92,6 +94,15 @@ def test_requests():
     assert submission.transitions.submitted == "submitted"
     assert submission.transitions.accepted == "published"
     assert submission.transitions.declined == "draft"
+
+
+def test_delete_published_request_is_approved_by_curator_or_owner():
+    """Deleting a published record goes to curators and community owners, never auto-approved."""
+    request_policy = CommunityWorkflow()._build_request_policy()
+
+    delete = getattr(request_policy, DeletePublishedRecordRequestType.type_id)
+    assert [recipient._role for recipient in delete.recipients] == ["curator", "owner"]
+    assert delete.transitions.accepted == "deleted"
 
 
 def test_workflow():

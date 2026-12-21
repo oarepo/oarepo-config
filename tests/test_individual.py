@@ -9,7 +9,8 @@ import pytest
 from invenio_rdm_records.requests.file_modification import FileModification
 from invenio_rdm_records.requests.quota_increase import QuotaIncrease
 from invenio_rdm_records.services.generators import RecordOwners
-from oarepo_requests.types import PublishDraftRequestType
+from oarepo_requests.types import DeletePublishedRecordRequestType, PublishDraftRequestType
+from oarepo_workflows import AutoApprove
 from oarepo_workflows.services.permissions.composite import RequireAll
 
 from oarepo_config.workflows.simplified.base import add_if_in_state
@@ -38,6 +39,16 @@ def test_requests():
     review = IndividualWorkflow(review_required=True, reviewer_roles=["curator"])._build_request_policy()
     assert hasattr(review, PublishDraftRequestType.type_id)
     assert getattr(review, PublishDraftRequestType.type_id).recipients
+
+
+@pytest.mark.parametrize("review_required", [False, True])
+def test_delete_published_request_is_auto_approved(review_required):
+    """The record owner's deletion request is auto-approved, with or without review."""
+    request_policy = IndividualWorkflow(review_required=review_required)._build_request_policy()
+
+    delete = getattr(request_policy, DeletePublishedRecordRequestType.type_id)
+    assert [type(recipient) for recipient in delete.recipients] == [AutoApprove]
+    assert delete.transitions.accepted == "deleted"
 
 
 def test_invalid_review():
