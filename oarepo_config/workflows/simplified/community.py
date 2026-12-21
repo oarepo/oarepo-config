@@ -25,6 +25,7 @@ from oarepo_communities.services.permissions.generators import (
 )
 from oarepo_requests.services.permissions.generators import RequestActive
 from oarepo_requests.types import (
+    DeletePublishedRecordRequestType,
     PublishChangedMetadataRequestType,
     PublishNewVersionRequestType,
 )
@@ -224,6 +225,9 @@ class CommunityWorkflow(BaseWorkflowSettings):
         curator_generators: list[PrimaryCommunityRole] = [
             PrimaryCommunityRole(role) for role in self.community_curator_roles
         ]
+        delete_approver_generators: list[PrimaryCommunityRole] = [
+            PrimaryCommunityRole(role) for role in dict.fromkeys([*self.community_curator_roles, "owner"])
+        ]
 
         requests = {
             # File modification requests let record owners unlock a published
@@ -310,6 +314,20 @@ class CommunityWorkflow(BaseWorkflowSettings):
                     declined="revision_requested",
                     cancelled="draft",
                 ),
+            ),
+            # Deleting a published record must be approved by a community curator or owner.
+            DeletePublishedRecordRequestType.type_id: WorkflowRequest(
+                requesters=[
+                    IfInState(
+                        "published",
+                        [
+                            RecordOwners(),
+                            *delete_approver_generators,
+                        ],
+                    )
+                ],
+                recipients=delete_approver_generators,
+                transitions=WorkflowTransitions(accepted="deleted"),
             ),
             # note: we need to patch https://github.com/inveniosoftware/invenio-rdm-records/blob/master/invenio_rdm_records/services/access/service.py#L784,
             # this will not work without the patch

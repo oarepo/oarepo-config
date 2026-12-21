@@ -18,10 +18,12 @@ from invenio_records_permissions.generators import AuthenticatedUser
 from invenio_requests.customizations import CommentEventType
 from oarepo_requests.services.permissions.generators import RequestActive
 from oarepo_requests.types import (
+    DeletePublishedRecordRequestType,
     PublishChangedMetadataRequestType,
     PublishDraftRequestType,
     PublishNewVersionRequestType,
 )
+from oarepo_workflows import AutoApprove
 from oarepo_workflows.requests import WorkflowRequest, WorkflowTransitions
 from oarepo_workflows.requests.events import WorkflowEvent, WorkflowEvents
 from oarepo_workflows.requests.generators.record_owners import RecordOwnersForRecipients
@@ -190,6 +192,13 @@ class IndividualWorkflow(BaseWorkflowSettings):
                 requesters=[RecordOwners()],
                 recipients=[RecordOwnersForRecipients()],
                 transitions=WorkflowTransitions(),
+            ),
+            # The record owner may delete their published record; the request is
+            # auto-approved on submit (no reviewer involved).
+            DeletePublishedRecordRequestType.type_id: WorkflowRequest(
+                requesters=[IfInState("published", [RecordOwners()])],
+                recipients=[AutoApprove()],
+                transitions=WorkflowTransitions(accepted="deleted"),
             ),
         }
 
