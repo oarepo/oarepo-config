@@ -9,6 +9,7 @@ from invenio_administration.generators import Administration
 from invenio_communities.generators import (
     AuthenticatedUserButNotCommunityMember,  # type: ignore[reportAttributeAccessIssue]
     CommunityManagersForRole,
+    CommunityOwners,
     CommunitySelfMember,
     IfCommunityAllowsMembershipRequests,  # type: ignore[reportAttributeAccessIssue]
 )
@@ -31,6 +32,9 @@ try:
         """Default permission policy for communities."""
 
         can_create = (Administration(), SystemProcess())
+        # Owners and administrators manage a community: its settings page and danger zone
+        # (in invenio core can_delete, can_rename and can_purge are SameAs("can_update")).
+        can_update = (CommunityOwners(), Administration(), SystemProcess())
         can_submit_record = (CanSubmitRecordInCommunity(), SystemProcess())
         can_include_directly = (SystemProcess(),)
         can_members_add = (SystemProcess(),)
