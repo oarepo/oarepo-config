@@ -9,11 +9,12 @@ from invenio_administration.generators import Administration
 from invenio_communities.generators import (
     AuthenticatedUserButNotCommunityMember,  # type: ignore[reportAttributeAccessIssue]
     CommunityManagersForRole,
+    CommunitySelfMember,
     IfCommunityAllowsMembershipRequests,  # type: ignore[reportAttributeAccessIssue]
 )
 from invenio_communities.permissions import CommunityPermissionPolicy
 from invenio_i18n import lazy_gettext as _
-from invenio_records_permissions.generators import Disable, SystemProcess
+from invenio_records_permissions.generators import Disable, SameAs, SystemProcess
 
 from .base import set_constants_in_caller
 
@@ -43,11 +44,14 @@ try:
             PrimaryCommunityRole("curator"),
             SystemProcess(),
         )
+        # Match invenio core: members may also update and delete (leave) their own
+        # membership, e.g. change its visibility or leave the community.
         can_members_update = (
             CommunityManagersForRole(),
+            CommunitySelfMember(),
             SystemProcess(),
         )
-        can_members_delete = can_members_update
+        can_members_delete = SameAs("can_members_update")
         # Match invenio core: any authenticated non-member may request membership,
         # but only when the feature flag is on and the community's member policy is
         # "open" (otherwise nobody, not even a superuser).
