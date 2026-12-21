@@ -40,6 +40,7 @@ from invenio_records_permissions.generators import (
     SystemProcess,
 )
 from invenio_users_resources.services.permissions import UserManager
+from oarepo_requests.services.permissions.generators import RequestActive
 from oarepo_workflows.services.permissions import BaseWorkflowPermissionPolicy
 from oarepo_workflows.services.permissions.generators import IfInState
 
@@ -292,7 +293,8 @@ class DefaultRDMWorkflowPermissions(BaseWorkflowPermissionPolicy):
     # the permission open so that sharing works.
     can_update_draft = (SameAs("can_rdm_review"),)
 
-    # Curators may delete a draft or a revision_requested record; all other states deny.
+    # Curators may delete a draft or a revision_requested record. A published record
+    # can only be deleted from within an accepted delete_published_record request.
     can_delete = (
         IfInState(
             [
@@ -303,7 +305,7 @@ class DefaultRDMWorkflowPermissions(BaseWorkflowPermissionPolicy):
             ],
             [SameAs("can_rdm_curate")],
         ),
-        IfInState(["published"], [Disable()]),
+        IfInState(["published"], [RequestActive()]),
     )
     can_delete_draft = (SameAs("can_delete"),)
 
